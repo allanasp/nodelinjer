@@ -1,5 +1,6 @@
 import { Player } from '@/components/Player';
 import { PlayButton } from '@/components/PlayButton';
+import { DrumMachine } from '@/components/DrumMachine';
 import { Reveal } from '@/components/Reveal';
 import { RoomSection } from '@/components/RoomSection';
 import { Stage } from '@/components/Stage';
@@ -17,6 +18,10 @@ const STACK = [
   {
     name: 'React Three Fiber',
     text: 'Pladen i rummet er Three.js som React-komponenter. Rillerne er en shader på vinylen, der bruger de samme fem bånd, og kameraet vipper med scrollet.'
+  },
+  {
+    name: 'Trommemaskine',
+    text: 'Seksten trin og fire trommer, lavet af støj og oscillatorer. Gitteret er ét tabstop, og piletasterne flytter rundt mellem felterne.'
   },
   {
     name: 'GSAP ScrollTrigger',
@@ -47,7 +52,10 @@ export default function Home() {
           </p>
           <div className={styles.actions}>
             <PlayButton />
-            <p className={styles.note}>Lyden laves i browseren. Ingen lydfiler, ingen cookies.</p>
+            <p className={styles.note}>
+              Tryk på en linje for at spille den, eller brug tasterne 1 til 5. Lyden laves i
+              browseren, uden lydfiler og cookies.
+            </p>
           </div>
         </section>
 
@@ -60,6 +68,8 @@ export default function Home() {
             tone, løber en blå prik ud ad den linje, tonen hører til.
           </p>
         </section>
+
+        <DrumMachine />
 
         <section id="rille" className={styles.panel} aria-labelledby="groove-title">
           <h2 id="groove-title" className={styles.heading} data-reveal>
@@ -76,7 +86,7 @@ export default function Home() {
 
         <RoomSection />
 
-        <section className={styles.made} aria-labelledby="made-title">
+        <section className={styles.made} aria-labelledby="made-title" data-no-pluck>
           <h2 id="made-title" className={styles.heading} data-reveal>
             Sådan er den lavet
           </h2>

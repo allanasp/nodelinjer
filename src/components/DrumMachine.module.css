@@ -1,0 +1,193 @@
+/* A dark sheet over the lines, so the pads read clearly */
+.machine {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 24px;
+  margin: 0 0 20svh;
+  padding: 32px;
+  max-width: 880px;
+  border: 1px solid rgb(242 237 224 / 0.12);
+  border-radius: 16px;
+  background: rgb(10 10 9 / 0.88);
+  backdrop-filter: blur(8px);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.heading {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1;
+}
+
+.intro {
+  margin: 8px 0 0;
+  max-width: 48ch;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+
+.play {
+  min-height: 44px;
+  padding: 0 24px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.play:hover {
+  background: transparent;
+  color: var(--ink);
+}
+
+.play:focus-visible,
+.pad:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--note);
+  outline-offset: 3px;
+}
+
+.grid {
+  display: grid;
+  gap: 8px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 104px repeat(16, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px;
+}
+
+.name {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.cell {
+  display: block;
+}
+
+.pad {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid rgb(242 237 224 / 0.16);
+  border-radius: 6px;
+  background: rgb(242 237 224 / 0.04);
+  cursor: pointer;
+  transition: background-color 120ms var(--ease), border-color 120ms var(--ease);
+}
+
+/* Every fourth step is a beat, so the bar is easy to count */
+.beat {
+  border-color: rgb(242 237 224 / 0.3);
+}
+
+.pad[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.now {
+  box-shadow: 0 0 0 2px var(--note);
+}
+
+.pad[aria-pressed='true'].now {
+  background: var(--note);
+  border-color: var(--note);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+}
+
+.tempo {
+  display: grid;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.bpm {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.tempo input {
+  width: 200px;
+  accent-color: var(--note);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--note);
+}
+
+.link {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--ink);
+}
+
+/* On phones the 16 steps wrap into two rows of eight under the name */
+@media (max-width: 700px) {
+  /* Room at the bottom for the play button that floats in the corner */
+  .machine {
+    padding: 20px 20px 72px;
+    margin-left: -4px;
+    margin-right: -4px;
+  }
+
+  .row {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .name {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pad,
+  .play {
+    transition: none;
+  }
+}

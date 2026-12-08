@@ -95,9 +95,12 @@ export function Stage() {
 
     /* Each melody note becomes a dot that travels along its line */
     const notes: Note[] = Array.from({ length: 8 }, () => ({ p: 0, line: 0, a: 0 }));
-    const offNote = synth.onNote(({ line }) => {
+    const kicks = new Float32Array(5);
+    const offNote = synth.onNote(({ line, from }) => {
       const slot = notes.reduce((low, n) => (n.a < low.a ? n : low), notes[0]!);
-      slot.p = 0;
+      slot.p = from ?? 0;
+      /* Only plucked notes carry a start point; they make their line ring */
+      if (from !== undefined) kicks[line] = 1;
       slot.line = line;
       slot.a = 1;
     });
@@ -114,6 +117,67 @@ export function Stage() {
         state.morph = reduced.matches ? (self.progress > 0.5 ? 1 : 0) : self.progress;
       }
     });
+
+    /* Where the record sits; the same numbers go to the shader */
+    function placement(aspect: number) {
+      return aspect > 1.2
+        ? { cx: Math.min(0.45, aspect * 0.18), cy: 0, scale: 1 }
+        : { cx: 0, cy: -0.18, scale: Math.min(1, aspect / 0.95) };
+    }
+
+    /* Which line, if any, is under a point on the screen, and where along it */
+    function hit(clientX: number, clientY: number) {
+      const w = el!.clientWidth;
+      const h = el!.clientHeight;
+      const x = (clientX - w / 2) / h;
+      const y = (h / 2 - clientY) / h;
+      const halfW = w / 2 / h;
+      let best = -1;
+      let bestD = 1;
+      let from = 0;
+      if (state.morph < 0.5) {
+        for (let i = 0; i < 5; i++) {
+          const d = Math.abs(y - ((i - 2) * 0.07 - 0.27));
+          if (d < bestD) [best, bestD] = [i, d];
+        }
+        from = Math.min(1, Math.max(0, (x + halfW * 0.85) / (halfW * 1.7)));
+        return bestD < 0.03 ? { line: best, from } : null;
+      }
+      const p = placement(w / h);
+      const rx = (x - p.cx) / p.scale;
+      const ry = (y - p.cy) / p.scale;
+      const r = Math.hypot(rx, ry);
+      for (let i = 0; i < 5; i++) {
+        const d = Math.abs(r - (0.15 + i * 0.05));
+        if (d < bestD) [best, bestD] = [i, d];
+      }
+      const ang = Math.atan2(ry, rx) - spin;
+      from = (((ang / (Math.PI * 2)) % 1) + 1) % 1;
+      return bestD < 0.022 ? { line: best, from } : null;
+    }
+
+    /* Tap or click a line to play it; links, buttons and panels keep their clicks */
+    const interactive = 'a, button, input, select, textarea, label, [data-no-pluck]';
+    function onDown(e: PointerEvent) {
+      if ((e.target as Element).closest(interactive)) return;
+      const h = hit(e.clientX, e.clientY);
+      if (h) void synth!.pluck(h.line, h.from);
+    }
+    function onMove(e: PointerEvent) {
+      if (e.pointerType !== 'mouse') return;
+      const over = !(e.target as Element).closest(interactive) && hit(e.clientX, e.clientY);
+      document.documentElement.style.cursor = over ? 'pointer' : '';
+    }
+    /* Keys 1 to 5 play the lines from the bottom up, for those without a mouse */
+    function onKey(e: KeyboardEvent) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if ((e.target as Element).closest('input, textarea, select')) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= 5) void synth!.pluck(n - 1, 0);
+    }
+    window.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('keydown', onKey);
 
     const target = new Float32Array(5);
     const bands = new Float32Array(5);
@@ -133,6 +197,9 @@ export function Stage() {
       energy += ((playingRef.current ? 1 : 0) - energy) * Math.min(1, dt * 2);
       for (let i = 0; i < 5; i++) {
         bands[i] = bands[i]! + ((target[i]! || 0.02) - bands[i]!) * Math.min(1, dt * 12);
+        /* A plucked line rings for a moment, even when nothing else plays */
+        kicks[i] = Math.max(0, kicks[i]! - dt * 2.2);
+        bands[i] = Math.min(1, bands[i]! + kicks[i]! * 0.5);
       }
       if (!still) {
         time += dt * (0.35 + 0.65 * energy);
@@ -156,14 +223,9 @@ export function Stage() {
       gl!.uniform1f(uSpin, spin);
       gl!.uniform1f(uMorph, state.morph);
       /* Wide screens: the record moves right of the text. Phones: smaller and lower */
-      const aspect = el!.width / el!.height;
-      if (aspect > 1.2) {
-        gl!.uniform2f(uCenter, Math.min(0.45, aspect * 0.18), 0);
-        gl!.uniform1f(uScale, 1);
-      } else {
-        gl!.uniform2f(uCenter, 0, -0.18);
-        gl!.uniform1f(uScale, Math.min(1, aspect / 0.95));
-      }
+      const place = placement(el!.width / el!.height);
+      gl!.uniform2f(uCenter, place.cx, place.cy);
+      gl!.uniform1f(uScale, place.scale);
       gl!.uniform1fv(uBands, bands);
       gl!.uniform3fv(uNotes, noteData);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
@@ -174,6 +236,10 @@ export function Stage() {
     return () => {
       cancelAnimationFrame(raf);
       offNote();
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('keydown', onKey);
+      document.documentElement.style.cursor = '';
       ro.disconnect();
       trigger.kill();
     };

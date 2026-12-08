@@ -52,7 +52,7 @@ export function RoomSection() {
   }, [reduced]);
 
   return (
-    <section ref={section} className={styles.room} aria-labelledby="room-title">
+    <section ref={section} className={styles.room} aria-labelledby="room-title" data-no-pluck>
       <div className={styles.sticky}>
         <div className={styles.canvas}>
           {near && <Record3D synth={synth} playing={playing} progress={progress} reduced={reduced} />}

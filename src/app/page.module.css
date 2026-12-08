@@ -11,7 +11,7 @@
 .intro {
   display: grid;
   align-content: start;
-  padding-top: 14svh;
+  padding-top: 10svh;
   gap: 24px;
   min-height: 100svh;
   max-width: 640px;

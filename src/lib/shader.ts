@@ -34,7 +34,7 @@ const float TAU = 6.2831853;
 /* Where line i sits on the staff at x, with the music bending it */
 float staffY(float i, float x, float band, float halfW) {
   /* The staff sits in the lower part of the screen, below the text */
-  float off = (i - 2.0) * 0.07 - 0.2;
+  float off = (i - 2.0) * 0.07 - 0.27;
   float amp = 0.006 + band * 0.045;
   float fade = smoothstep(halfW, halfW * 0.35, abs(x));
   return off + amp * sin(x * 7.0 + u_time * 1.3 + i * 0.9) * fade;
