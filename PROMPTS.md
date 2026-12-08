@@ -46,6 +46,24 @@ Det førte til:
 
 React-versionen er denne. Vue-versionen bygges med Nuxt og TresJS ud fra den samme kode.
 
+## 5. Melodien og bassen som sequencere
+
+> jeg kunne godt tænke mig at de øverste noder styrede meldien og den runde node ting er bassen
+>
+> og de også skal fungere som en squencer
+
+Det førte til tre sequencere, der deler én løkke på 16 trin:
+
+- **Nodelinjerne:** melodien. Man trykker på en linje for at sætte en tone på et trin, og en blå streg glider hen over.
+- **Pladen:** bassen. Fem riller er fem bastoner, pladen drejer én omgang pr. takt, og en tone spiller, når den passerer pickuppen øverst.
+- **Trommemaskinen:** trommerne, som før.
+
+## 6. Én plade
+
+> og "fra node til rille" burde være pladen i rummet det vipper, så vi ikke har to af de samme men blot en
+
+Den flade tegning og 3D-pladen blev til én plade. Nodelinjerne bøjer sig til en plade set ovenfra, 3D-pladen tager over præcis samme sted, og den samme plade vipper ud i rummet, når man scroller videre.
+
 ## Det, der blev rettet undervejs
 
 Hver ændring blev set i browseren på desktop og mobil, før den blev committet. Undervejs blev følgende rettet:
@@ -54,4 +72,5 @@ Hver ændring blev set i browseren på desktop og mobil, før den blev committet
 - bassen glødede som en hvid klat
 - pladen var bredere end en mobilskærm
 - kolofonen lå oven på pladen
-- 3D-kameraet kom for tæt på
+- 3D-kameraet kom for tæt på, også på mobil
+- der var to plader, en flad og en i 3D

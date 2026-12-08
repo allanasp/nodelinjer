@@ -1,19 +1,28 @@
 /**
- * A small synth made in the browser with the Web Audio API: a bass, a
- * melody and a drum machine on a 16-step loop, plus single plucked notes
- * when someone taps a line. No sound files. An analyser splits what is
- * playing into five bands, one for each staff line, and every note is
- * reported, so the picture can show it on its line.
+ * A small synth made in the browser with the Web Audio API. Three
+ * sequencers share one 16-step loop: the staff lines hold the melody, the
+ * grooves of the record hold the bass, and the drum machine holds the
+ * drums. No sound files. An analyser splits what is playing into five
+ * bands, one for each line, and every melody note is reported.
  */
 
 const LOOKAHEAD = 0.12;
 
-/* D minor pentatonic, low to high. A note's line is its place in the scale */
-const SCALE = [146.83, 174.61, 196.0, 220.0, 261.63, 293.66, 349.23, 392.0, 440.0, 523.25];
+/* D minor pentatonic. Each staff line has one melody note, low to high */
+export const MELODY_NOTES = [196.0, 220.0, 261.63, 293.66, 349.23];
+/* Each groove of the record has one bass note, inside to outside */
+export const BASS_NOTES = [65.41, 73.42, 87.31, 98.0, 110.0];
 
-/* Index into SCALE, or -1 for a rest */
-const MELODY = [5, -1, 7, 6, -1, 4, 5, -1, 8, -1, 7, 5, 4, -1, 2, -1];
-const BASS = [73.42, 0, 0, 0, 87.31, 0, 0, 0, 65.41, 0, 0, 0, 98.0, 0, 87.31, 0];
+/* A step holds the line or groove that sounds on it, or -1 for a rest */
+export type Notes = number[];
+
+export function defaultMelody(): Notes {
+  return [3, -1, 4, 3, -1, 2, 3, -1, 4, -1, 4, 3, 2, -1, 1, -1];
+}
+
+export function defaultBass(): Notes {
+  return [1, -1, -1, -1, 2, -1, -1, -1, 0, -1, -1, -1, 3, -1, 2, -1];
+}
 
 export const DRUMS = ['kick', 'snare', 'hat', 'clap'] as const;
 export type Drum = (typeof DRUMS)[number];
@@ -33,8 +42,10 @@ export function defaultPattern(): Pattern {
 export interface NoteEvent {
   line: number;
   at: number;
-  /* Where along the line the note starts, 0 to 1; sequenced notes start at 0 */
+  /* Where along the line the note starts, 0 to 1; only plucked notes have one */
   from?: number;
+  /* The step a sequenced note sits on */
+  step?: number;
 }
 
 export class Synth {
@@ -49,10 +60,14 @@ export class Synth {
   private next = 0;
   private listeners: ((n: NoteEvent) => void)[] = [];
   private stepListeners: ((step: number) => void)[] = [];
+  /* When each recent step started, to know where in the bar the music is */
+  private marks: { at: number; step: number; len: number }[] = [];
   playing = false;
   bpm = 92;
-  melody = true;
+  tonal = true;
   pattern: Pattern = defaultPattern();
+  melody: Notes = defaultMelody();
+  bass: Notes = defaultBass();
 
   /* Settings from the drum machine; they apply from the next step */
   setPattern(p: Pattern) {
@@ -63,8 +78,30 @@ export class Synth {
     this.bpm = v;
   }
 
-  setMelody(on: boolean) {
-    this.melody = on;
+  setTonal(on: boolean) {
+    this.tonal = on;
+  }
+
+  /* Put a note on a step, or take it off if that note is already there */
+  toggleMelody(step: number, line: number) {
+    this.melody = this.melody.map((n, i) => (i === step ? (n === line ? -1 : line) : n));
+    return this.melody[step] === line;
+  }
+
+  toggleBass(step: number, groove: number) {
+    this.bass = this.bass.map((n, i) => (i === step ? (n === groove ? -1 : groove) : n));
+    return this.bass[step] === groove;
+  }
+
+  /* Where the loop is, as a step with a fraction, or -1 when stopped */
+  position() {
+    if (!this.ctx || !this.playing) return -1;
+    const now = this.ctx.currentTime;
+    for (let i = this.marks.length - 1; i >= 0; i--) {
+      const m = this.marks[i]!;
+      if (m.at <= now) return (m.step + Math.min(1, (now - m.at) / m.len)) % 16;
+    }
+    return -1;
   }
 
   /* Returns a function that stops listening */
@@ -114,6 +151,7 @@ export class Synth {
     this.seqBus!.gain.setTargetAtTime(1, now, 0.12);
     this.next = now + 0.05;
     this.step = 0;
+    this.marks = [];
     this.playing = true;
     this.schedule();
   }
@@ -126,13 +164,19 @@ export class Synth {
     this.stepListeners.forEach((fn) => fn(-1));
   }
 
-  /* A single note on a line, as when someone taps it */
+  /* A single melody note, as when someone taps a line */
   async pluck(line: number, from = 0) {
     const ctx = await this.ensure();
     const at = ctx.currentTime + 0.005;
-    this.voice(SCALE[Math.min(SCALE.length - 1, line * 2 + 1)]!, at, 'triangle', 0.32, 1.2, 3200, this.master!);
-    this.voice(SCALE[Math.min(SCALE.length - 1, line * 2 + 1)]! * 2, at, 'sine', 0.06, 0.5, 6000, this.master!);
+    this.voice(MELODY_NOTES[line]!, at, 'triangle', 0.32, 1.2, 3200, this.master!);
+    this.voice(MELODY_NOTES[line]! * 2, at, 'sine', 0.06, 0.5, 6000, this.master!);
     this.listeners.forEach((fn) => fn({ line, at, from }));
+  }
+
+  /* A single bass note, as when someone taps a groove */
+  async pluckBass(groove: number) {
+    const ctx = await this.ensure();
+    this.bassVoice(BASS_NOTES[groove]!, ctx.currentTime + 0.005, 0.6, this.master!);
   }
 
   /* Five bands from low to high, each 0 to 1 */
@@ -156,6 +200,8 @@ export class Synth {
     const stepLength = 60 / this.bpm / 4;
     while (this.next < this.ctx.currentTime + LOOKAHEAD) {
       this.play(this.step % 16, this.next, stepLength);
+      this.marks.push({ at: this.next, step: this.step % 16, len: stepLength });
+      if (this.marks.length > 8) this.marks.shift();
       this.next += stepLength;
       this.step += 1;
     }
@@ -170,15 +216,14 @@ export class Synth {
     const bus = this.seqBus!;
     this.later(at, () => this.stepListeners.forEach((fn) => fn(i)));
 
-    if (this.melody) {
-      const note = MELODY[i]!;
-      if (note >= 0) {
-        this.voice(SCALE[note]!, at, 'triangle', 0.16, step * 3.6, 2400, bus);
-        const line = Math.min(4, Math.floor((note / SCALE.length) * 5));
-        this.later(at, () => this.listeners.forEach((fn) => fn({ line, at })));
+    if (this.tonal) {
+      const line = this.melody[i]!;
+      if (line >= 0) {
+        this.voice(MELODY_NOTES[line]!, at, 'triangle', 0.18, step * 3.6, 2400, bus);
+        this.later(at, () => this.listeners.forEach((fn) => fn({ line, at, step: i })));
       }
-      const bass = BASS[i]!;
-      if (bass) this.voice(bass, at, 'sine', 0.36, step * 7, 600, bus);
+      const groove = this.bass[i]!;
+      if (groove >= 0) this.bassVoice(BASS_NOTES[groove]!, at, step * 6, bus);
     }
 
     if (this.pattern.kick[i]) this.kick(at);
@@ -210,6 +255,12 @@ export class Synth {
     osc.connect(filter).connect(env).connect(out);
     osc.start(at);
     osc.stop(at + length + 0.05);
+  }
+
+  /* A round bass: a sine with a little saw on top for the edge */
+  private bassVoice(freq: number, at: number, length: number, out: AudioNode) {
+    this.voice(freq, at, 'sine', 0.42, length, 600, out);
+    this.voice(freq, at, 'sawtooth', 0.06, length * 0.7, 420, out);
   }
 
   /* A sine that drops fast in pitch */

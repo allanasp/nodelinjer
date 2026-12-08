@@ -23,7 +23,7 @@ export function DrumMachine() {
   const [pattern, setPattern] = useState(() => synth.pattern);
   const [step, setStep] = useState(-1);
   const [bpm, setBpm] = useState(synth.bpm);
-  const [melody, setMelody] = useState(synth.melody);
+  const [tonal, setTonal] = useState(synth.tonal);
   const [focus, setFocus] = useState({ row: 0, col: 0 });
   const pads = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -124,10 +124,10 @@ export function DrumMachine() {
         <label className={styles.check}>
           <input
             type="checkbox"
-            checked={melody}
+            checked={tonal}
             onChange={(e) => {
-              synth.setMelody(e.target.checked);
-              setMelody(e.target.checked);
+              synth.setTonal(e.target.checked);
+              setTonal(e.target.checked);
             }}
           />
           <span>Melodi og bas</span>

@@ -5,11 +5,11 @@ Fem nodelinjer, der bøjer sig efter musikken og bliver til rillerne på en plad
 - **WebGL**: én fragment shader uden bibliotek (`src/lib/shader.ts`).
 - **Web Audio**: en lille synth og en analysator, der deler lyden i fem bånd (`src/lib/synth.ts`).
 - **GSAP ScrollTrigger**: scrollet styrer overgangen fra nodelinjer til plade (`src/components/Stage.tsx`).
-- **React Three Fiber**: pladen i 3D med en rilleshader (`src/components/Record3D.tsx`).
+- **React Three Fiber**: pladen i 3D, der tager over fra den flade tegning og vipper ud i rummet (`src/components/Record3D.tsx`).
 - **Trommemaskine**: 16 trin og fire trommer lavet af støj og oscillatorer (`src/components/DrumMachine.tsx`).
 - **Next.js 16**: App Router og React 19.
 
-Man kan trykke på linjerne for at spille dem, eller bruge tasterne 1 til 5.
+Nodelinjerne er en melodi-sequencer og pladens riller en bas-sequencer. Man trykker på en linje eller en rille for at sætte en tone på et trin, og tasterne 1 til 5 spiller linjerne. Pladen drejer én omgang pr. takt.
 
 Prompterne, der styrede arbejdet, ligger i [PROMPTS.md](PROMPTS.md). Koden er MIT-licenseret.
 

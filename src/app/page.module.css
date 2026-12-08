@@ -74,11 +74,6 @@
   color: var(--ink-2);
 }
 
-/* Room to look at the record before the colophon */
-.spacer {
-  min-height: 80svh;
-}
-
 /* The colophon sits on a dark sheet, so it reads over the spinning record */
 .made {
   display: grid;

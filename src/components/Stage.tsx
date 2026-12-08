@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { handover, placement, scene } from '@/lib/scene';
 import { fragmentSource, vertexSource } from '@/lib/shader';
 import { usePlayer } from './Player';
 import styles from './Stage.module.css';
@@ -78,6 +79,9 @@ export function Stage() {
     const uScale = u('u_scale');
     const uBands = u('u_bands');
     const uNotes = u('u_notes');
+    const uMel = u('u_mel');
+    const uBass = u('u_bass');
+    const uPos = u('u_pos');
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let dpr = 1;
@@ -96,9 +100,10 @@ export function Stage() {
     /* Each melody note becomes a dot that travels along its line */
     const notes: Note[] = Array.from({ length: 8 }, () => ({ p: 0, line: 0, a: 0 }));
     const kicks = new Float32Array(5);
-    const offNote = synth.onNote(({ line, from }) => {
+    const offNote = synth.onNote(({ line, from, step }) => {
       const slot = notes.reduce((low, n) => (n.a < low.a ? n : low), notes[0]!);
-      slot.p = from ?? 0;
+      /* A sequenced note runs on from its mark on the staff */
+      slot.p = from ?? (step !== undefined ? (step + 0.5) / 16 : 0);
       /* Only plucked notes carry a start point; they make their line ring */
       if (from !== undefined) kicks[line] = 1;
       slot.line = line;
@@ -115,17 +120,11 @@ export function Stage() {
       scrub: reduced.matches ? false : 0.6,
       onUpdate: (self) => {
         state.morph = reduced.matches ? (self.progress > 0.5 ? 1 : 0) : self.progress;
+        scene.morph = state.morph;
       }
     });
 
-    /* Where the record sits; the same numbers go to the shader */
-    function placement(aspect: number) {
-      return aspect > 1.2
-        ? { cx: Math.min(0.45, aspect * 0.18), cy: 0, scale: 1 }
-        : { cx: 0, cy: -0.18, scale: Math.min(1, aspect / 0.95) };
-    }
-
-    /* Which line, if any, is under a point on the screen, and where along it */
+    /* Which line or groove, if any, is under a point, and which step it is */
     function hit(clientX: number, clientY: number) {
       const w = el!.clientWidth;
       const h = el!.clientHeight;
@@ -137,12 +136,15 @@ export function Stage() {
       let from = 0;
       if (state.morph < 0.5) {
         for (let i = 0; i < 5; i++) {
-          const d = Math.abs(y - ((i - 2) * 0.07 - 0.27));
+          const d = Math.abs(y - ((i - 2) * 0.07 - 0.3));
           if (d < bestD) [best, bestD] = [i, d];
         }
         from = Math.min(1, Math.max(0, (x + halfW * 0.85) / (halfW * 1.7)));
-        return bestD < 0.03 ? { line: best, from } : null;
+        const step = Math.min(15, Math.floor(from * 16));
+        return bestD < 0.03 ? { kind: 'melody' as const, line: best, from, step } : null;
       }
+      /* Once the 3D record has taken over, it handles taps on the grooves */
+      if (scene.ready && handover(state.morph) > 0.5) return null;
       const p = placement(w / h);
       const rx = (x - p.cx) / p.scale;
       const ry = (y - p.cy) / p.scale;
@@ -151,27 +153,34 @@ export function Stage() {
         const d = Math.abs(r - (0.15 + i * 0.05));
         if (d < bestD) [best, bestD] = [i, d];
       }
-      const ang = Math.atan2(ry, rx) - spin;
-      from = (((ang / (Math.PI * 2)) % 1) + 1) % 1;
-      return bestD < 0.022 ? { line: best, from } : null;
+      /* The mark for step s sits at the pickup plus s sixteenths, turned back by the spin */
+      const turn = (Math.atan2(ry, rx) - Math.PI / 2 + spin) / (Math.PI * 2);
+      const step = ((Math.round(turn * 16) % 16) + 16) % 16;
+      return bestD < 0.022 ? { kind: 'bass' as const, line: best, from: 0, step } : null;
     }
 
     /* Tap or click a line to play it; links, buttons and panels keep their clicks */
     const interactive = 'a, button, input, select, textarea, label, [data-no-pluck]';
     function onDown(e: PointerEvent) {
-      if ((e.target as Element).closest(interactive)) return;
+      if ((e.target as Element).closest?.(interactive)) return;
       const h = hit(e.clientX, e.clientY);
-      if (h) void synth!.pluck(h.line, h.from);
+      if (!h) return;
+      /* A tap puts a note on that step, or takes it off; a new note sounds at once */
+      if (h.kind === 'melody') {
+        if (synth!.toggleMelody(h.step, h.line)) void synth!.pluck(h.line, (h.step + 0.5) / 16);
+      } else if (synth!.toggleBass(h.step, h.line)) {
+        void synth!.pluckBass(h.line);
+      }
     }
     function onMove(e: PointerEvent) {
       if (e.pointerType !== 'mouse') return;
-      const over = !(e.target as Element).closest(interactive) && hit(e.clientX, e.clientY);
+      const over = !(e.target as Element).closest?.(interactive) && hit(e.clientX, e.clientY);
       document.documentElement.style.cursor = over ? 'pointer' : '';
     }
     /* Keys 1 to 5 play the lines from the bottom up, for those without a mouse */
     function onKey(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if ((e.target as Element).closest('input, textarea, select')) return;
+      if ((e.target as Element).closest?.('input, textarea, select')) return;
       const n = Number(e.key);
       if (n >= 1 && n <= 5) void synth!.pluck(n - 1, 0);
     }
@@ -182,6 +191,8 @@ export function Stage() {
     const target = new Float32Array(5);
     const bands = new Float32Array(5);
     const noteData = new Float32Array(24);
+    const mel = new Float32Array(16);
+    const bass = new Float32Array(16);
     let time = 0;
     let spin = 0;
     let energy = 0;
@@ -201,10 +212,12 @@ export function Stage() {
         kicks[i] = Math.max(0, kicks[i]! - dt * 2.2);
         bands[i] = Math.min(1, bands[i]! + kicks[i]! * 0.5);
       }
-      if (!still) {
-        time += dt * (0.35 + 0.65 * energy);
-        spin += dt * (0.08 + 0.55 * energy);
-      }
+      if (!still) time += dt * (0.35 + 0.65 * energy);
+      /* The record turns with the music, one turn per bar, and stays put when stopped */
+      const pos = synth!.position();
+      if (pos >= 0) spin = (pos / 16) * Math.PI * 2;
+      mel.set(synth!.melody);
+      bass.set(synth!.bass);
 
       notes.forEach((n, i) => {
         if (n.a > 0) {
@@ -228,6 +241,11 @@ export function Stage() {
       gl!.uniform1f(uScale, place.scale);
       gl!.uniform1fv(uBands, bands);
       gl!.uniform3fv(uNotes, noteData);
+      gl!.uniform1fv(uMel, mel);
+      gl!.uniform1fv(uBass, bass);
+      gl!.uniform1f(uPos, pos);
+      /* Fade out as the 3D record takes over, so there is only ever one record */
+      el!.style.opacity = String(scene.ready ? 1 - handover(state.morph) : 1);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
       raf = requestAnimationFrame(frame);
     }

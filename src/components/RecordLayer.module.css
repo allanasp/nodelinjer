@@ -1,0 +1,13 @@
+/* The 3D record sits over the flat drawing and below the text */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Scroll room for the tilt; it shows nothing itself */
+.track {
+  height: 180svh;
+}
