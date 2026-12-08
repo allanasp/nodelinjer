@@ -11,7 +11,7 @@ Fem nodelinjer, der bøjer sig efter musikken og bliver til rillerne på en plad
 
 Nodelinjerne er en melodi-sequencer og pladens riller en bas-sequencer. Man trykker på en linje eller en rille for at sætte en tone på et trin, og tasterne 1 til 5 spiller linjerne. Pladen drejer én omgang pr. takt.
 
-Prompterne, der styrede arbejdet, ligger i [PROMPTS.md](PROMPTS.md). Koden er MIT-licenseret.
+Vil du bygge din egen version, ligger prompten i [BYG-DEN-SELV.md](BYG-DEN-SELV.md). Prompterne, der styrede arbejdet med denne version, ligger i [PROMPTS.md](PROMPTS.md). Koden er MIT-licenseret.
 
 Lyden starter først, når man trykker. Med reduceret bevægelse følger linjerne stadig musikken, men intet driver eller drejer af sig selv.
 

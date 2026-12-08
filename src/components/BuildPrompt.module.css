@@ -1,0 +1,110 @@
+/* A dark sheet over the record, like the drum machine */
+.build {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 24px;
+  margin: 96px 0 160px;
+  padding: 32px;
+  max-width: 880px;
+  border: 1px solid rgb(242 237 224 / 0.12);
+  border-radius: 16px;
+  background: rgb(10 10 9 / 0.9);
+  backdrop-filter: blur(8px);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.heading {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(40px, 6vw, 72px);
+  line-height: 1;
+}
+
+.intro {
+  margin: 12px 0 0;
+  max-width: 48ch;
+  color: var(--ink-2);
+}
+
+.actions {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.copy {
+  min-height: 44px;
+  padding: 0 24px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.copy:hover {
+  background: transparent;
+  color: var(--ink);
+}
+
+.copy:focus-visible,
+.prompt:focus-visible {
+  outline: 2px solid var(--note);
+  outline-offset: 3px;
+}
+
+.status {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--note);
+  font-size: 14px;
+}
+
+/* The prompt scrolls inside its own box, so the page stays short */
+.prompt {
+  max-height: 60svh;
+  overflow: auto;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid rgb(242 237 224 / 0.12);
+  border-radius: 10px;
+  background: rgb(242 237 224 / 0.03);
+  color: var(--ink-2);
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.by {
+  margin: 0;
+  color: var(--ink-3);
+}
+
+@media (max-width: 700px) {
+  .build {
+    margin-bottom: 120px;
+    padding: 20px 20px 72px;
+  }
+
+  .prompt {
+    padding: 16px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy {
+    transition: none;
+  }
+}

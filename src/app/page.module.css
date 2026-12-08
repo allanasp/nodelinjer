@@ -74,45 +74,6 @@
   color: var(--ink-2);
 }
 
-/* The colophon sits on a dark sheet, so it reads over the spinning record */
-.made {
-  display: grid;
-  gap: 32px;
-  margin: 96px 0 160px;
-  padding: 40px;
-  max-width: 600px;
-  border: 1px solid rgb(242 237 224 / 0.12);
-  border-radius: 16px;
-  background: rgb(10 10 9 / 0.86);
-  backdrop-filter: blur(8px);
-}
-
-.stack {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 32px 40px;
-  margin: 0;
-  padding: 32px 0 0;
-  list-style: none;
-  border-top: 1px solid rgb(242 237 224 / 0.15);
-}
-
-.stackItem p {
-  margin: 8px 0 0;
-  color: var(--ink-2);
-  font-size: 16px;
-}
-
-.stackName {
-  font-size: 20px;
-  color: var(--note);
-}
-
-.by {
-  margin: 0;
-  color: var(--ink-3);
-}
-
 @media (max-width: 700px) {
   /* On phones the record sits behind the text, so the text gets a shadow */
   .main {
@@ -123,10 +84,5 @@
   .intro,
   .panel {
     padding: 12svh 0 64px;
-  }
-
-  .made {
-    margin-bottom: 120px;
-    padding: 24px;
   }
 }
