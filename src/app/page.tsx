@@ -87,6 +87,7 @@ export default function Home() {
           </p>
           <p className={styles.by} data-reveal>
             Lavet af <a href="https://www.allanasp.dk">Allan Asp</a>, frontendudvikler i København.
+            Koden ligger på <a href="https://github.com/allanasp/nodelinjer">GitHub</a>.
           </p>
         </section>
       </main>
