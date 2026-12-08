@@ -1,6 +1,7 @@
 import { Player } from '@/components/Player';
 import { PlayButton } from '@/components/PlayButton';
 import { Reveal } from '@/components/Reveal';
+import { RoomSection } from '@/components/RoomSection';
 import { Stage } from '@/components/Stage';
 import styles from './page.module.css';
 
@@ -12,6 +13,10 @@ const STACK = [
   {
     name: 'Web Audio',
     text: 'Musikken laves af oscillatorer i browseren. En analysator deler lyden i fem bånd, ét for hver linje, og hver tone bliver en prik på sin linje.'
+  },
+  {
+    name: 'React Three Fiber',
+    text: 'Pladen i rummet er Three.js som React-komponenter. Rillerne er en shader på vinylen, der bruger de samme fem bånd, og kameraet vipper med scrollet.'
   },
   {
     name: 'GSAP ScrollTrigger',
@@ -68,6 +73,8 @@ export default function Home() {
         </section>
 
         <section className={styles.spacer} aria-hidden="true" />
+
+        <RoomSection />
 
         <section className={styles.made} aria-labelledby="made-title">
           <h2 id="made-title" className={styles.heading} data-reveal>
