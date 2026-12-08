@@ -17,7 +17,10 @@ export default function Home() {
 
       <main className={styles.main}>
         <section className={styles.intro} aria-labelledby="title">
-          <p className={styles.kicker}>Lab · Allan Asp</p>
+          <p className={styles.kicker}>
+            Lab · Allan Asp · React-versionen.{' '}
+            <a href="https://nodelinjer-vue.vercel.app">Se Vue-versionen</a>
+          </p>
           <h1 id="title" className={styles.title}>
             Nodelinjer
           </h1>
