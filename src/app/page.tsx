@@ -1,69 +1,95 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import { Player } from '@/components/Player';
+import { PlayButton } from '@/components/PlayButton';
+import { Reveal } from '@/components/Reveal';
+import { Stage } from '@/components/Stage';
+import styles from './page.module.css';
+
+const STACK = [
+  {
+    name: 'WebGL-shader',
+    text: 'Linjerne er én fragment shader uden bibliotek. Hver pixel måler afstanden til fem linjer, både som nodelinjer og som riller, og blander de to.'
+  },
+  {
+    name: 'Web Audio',
+    text: 'Musikken laves af oscillatorer i browseren. En analysator deler lyden i fem bånd, ét for hver linje, og hver tone bliver en prik på sin linje.'
+  },
+  {
+    name: 'GSAP ScrollTrigger',
+    text: 'Scrollet styrer, hvor langt nodelinjerne er nået mod pladen, og teksten glider på plads, når den kommer frem.'
+  },
+  {
+    name: 'Next.js',
+    text: 'App Router og React 19. Siden er statisk, og lyden starter først, når du trykker.'
+  }
+];
 
 export default function Home() {
   return (
-    <div className={styles.page}>
+    <Player>
+      <Stage />
+      <Reveal />
+      <PlayButton size="small" />
+
       <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
+        <section className={styles.intro} aria-labelledby="title">
+          <p className={styles.kicker}>Lab · Allan Asp</p>
+          <h1 id="title" className={styles.title}>
+            Nodelinjer
           </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className={styles.lead}>
+            Fem nodelinjer, der bøjer sig efter musikken og bliver til rillerne på en plade, når du
+            scroller.
           </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          <div className={styles.actions}>
+            <PlayButton />
+            <p className={styles.note}>Lyden laves i browseren. Ingen lydfiler, ingen cookies.</p>
+          </div>
+        </section>
+
+        <section id="linjer" className={styles.panel} aria-labelledby="lines-title">
+          <h2 id="lines-title" className={styles.heading} data-reveal>
+            Fem linjer, fem bånd
+          </h2>
+          <p className={styles.text} data-reveal>
+            Den nederste linje følger bassen, den øverste de lyse toner. Hver gang melodien spiller en
+            tone, løber en blå prik ud ad den linje, tonen hører til.
+          </p>
+        </section>
+
+        <section id="rille" className={styles.panel} aria-labelledby="groove-title">
+          <h2 id="groove-title" className={styles.heading} data-reveal>
+            Fra node til rille
+          </h2>
+          <p className={styles.text} data-reveal>
+            Scroll videre, og de samme fem linjer bøjer sig rundt til en plade, der drejer, når
+            musikken spiller. Det er ikke en ny tegning, men den samme matematik målt rundt om et
+            centrum.
+          </p>
+        </section>
+
+        <section className={styles.spacer} aria-hidden="true" />
+
+        <section className={styles.made} aria-labelledby="made-title">
+          <h2 id="made-title" className={styles.heading} data-reveal>
+            Sådan er den lavet
+          </h2>
+          <ul className={styles.stack}>
+            {STACK.map((s) => (
+              <li key={s.name} className={styles.stackItem} data-reveal>
+                <h3 className={styles.stackName}>{s.name}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.text} data-reveal>
+            Med reduceret bevægelse slået til følger linjerne stadig musikken, men intet driver eller
+            drejer af sig selv.
+          </p>
+          <p className={styles.by} data-reveal>
+            Lavet af <a href="https://www.allanasp.dk">Allan Asp</a>, frontendudvikler i København.
+          </p>
+        </section>
       </main>
-    </div>
+    </Player>
   );
 }

@@ -1,150 +1,137 @@
-.page {
-  --background: #fafafa;
-  --foreground: #fff;
-
-  --text-primary: #000;
-  --text-secondary: #666;
-
-  --button-primary-hover: #383838;
-  --button-secondary-hover: #f2f2f2;
-  --button-secondary-border: #ebebeb;
-
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-geist-sans);
-  background-color: var(--background);
-}
-
+/* Text sits on the left over the lines; the picture carries the colour */
 .main {
-  display: flex;
-  flex: 1;
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 800px;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  background-color: var(--foreground);
-  padding: 120px 60px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
 }
 
 .intro {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
+  display: grid;
+  align-content: start;
+  padding-top: 14svh;
   gap: 24px;
+  min-height: 100svh;
+  max-width: 640px;
 }
 
-.intro h1 {
-  max-width: 320px;
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 48px;
-  letter-spacing: -2.4px;
-  text-wrap: balance;
-  color: var(--text-primary);
+.kicker {
+  margin: 0;
+  color: var(--ink-3);
 }
 
-.intro p {
-  max-width: 440px;
-  font-size: 18px;
-  line-height: 32px;
-  text-wrap: balance;
-  color: var(--text-secondary);
+.title {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(64px, 12vw, 160px);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
 }
 
-.intro a {
-  font-weight: 500;
-  color: var(--text-primary);
+.lead {
+  margin: 0;
+  max-width: 30ch;
+  font-size: clamp(20px, 2.4vw, 26px);
+  line-height: 1.35;
+  color: var(--ink-2);
 }
 
-.ctas {
+.actions {
   display: flex;
-  flex-direction: row;
-  width: 100%;
-  max-width: 440px;
-  gap: 16px;
-  font-size: 14px;
-}
-
-.ctas a {
-  display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
   align-items: center;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 128px;
-  border: 1px solid transparent;
-  transition: 0.2s;
-  cursor: pointer;
-  width: fit-content;
-  font-weight: 500;
+  gap: 16px 24px;
+  margin-top: 8px;
 }
 
-a.primary {
-  background: var(--text-primary);
-  color: var(--background);
-  gap: 8px;
+.note {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 15px;
 }
 
-a.secondary {
-  border-color: var(--button-secondary-border);
+.panel {
+  /* Keeps the text readable where it crosses the grooves on narrower screens */
+  text-shadow: 0 1px 14px rgb(10 10 9 / 0.95);
+  display: grid;
+  align-content: start;
+  padding-top: 14svh;
+  gap: 16px;
+  min-height: 100svh;
+  max-width: 520px;
 }
 
-/* Enable hover only on non-touch devices */
-@media (hover: hover) and (pointer: fine) {
-  a.primary:hover {
-    background: var(--button-primary-hover);
-    border-color: transparent;
-  }
-
-  a.secondary:hover {
-    background: var(--button-secondary-hover);
-    border-color: transparent;
-  }
+.heading {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(40px, 6vw, 72px);
+  line-height: 1;
 }
 
-@media (max-width: 600px) {
+.text {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--ink-2);
+}
+
+/* Room to look at the record before the colophon */
+.spacer {
+  min-height: 80svh;
+}
+
+/* The colophon sits on a dark sheet, so it reads over the spinning record */
+.made {
+  display: grid;
+  gap: 32px;
+  margin: 96px 0 160px;
+  padding: 40px;
+  max-width: 600px;
+  border: 1px solid rgb(242 237 224 / 0.12);
+  border-radius: 16px;
+  background: rgb(10 10 9 / 0.86);
+  backdrop-filter: blur(8px);
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px 40px;
+  margin: 0;
+  padding: 32px 0 0;
+  list-style: none;
+  border-top: 1px solid rgb(242 237 224 / 0.15);
+}
+
+.stackItem p {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+
+.stackName {
+  font-size: 20px;
+  color: var(--note);
+}
+
+.by {
+  margin: 0;
+  color: var(--ink-3);
+}
+
+@media (max-width: 700px) {
+  /* On phones the record sits behind the text, so the text gets a shadow */
   .main {
-    padding: 48px 24px;
+    text-shadow: 0 1px 12px rgb(10 10 9 / 0.9);
+    padding: 0 16px;
   }
 
-  .intro {
-    gap: 16px;
+  .intro,
+  .panel {
+    padding: 12svh 0 64px;
   }
 
-  .intro h1 {
-    font-size: 32px;
-    line-height: 40px;
-    letter-spacing: -1.92px;
+  .made {
+    margin-bottom: 120px;
+    padding: 24px;
   }
-}
-
-@media (prefers-color-scheme: dark) {
-  .logo {
-    filter: invert();
-  }
-
-  .page {
-    --background: #000;
-    --foreground: #000;
-
-    --text-primary: #ededed;
-    --text-secondary: #999;
-
-    --button-primary-hover: #ccc;
-    --button-secondary-hover: #1a1a1a;
-    --button-secondary-border: #1a1a1a;
-  }
-}
-
-.code {
-  font-family: var(--font-geist-mono);
-  font-size: 0.9em;
-  background: color-mix(in srgb, currentColor 8%, transparent);
-  padding: 0.1em 0.4em;
-  border-radius: 6px;
 }
